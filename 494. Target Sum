@@ -1,0 +1,37 @@
+//sanme ques as cnount partition with given diff
+
+class Solution {
+public:
+int countPartitions(vector<int>& arr, int diff) {
+        int n = arr.size();
+        int totalsum = 0;
+        for(int x : arr)
+            totalsum += x;
+
+        if(totalsum < diff) return 0;
+        if((totalsum - diff) % 2 != 0) return 0;
+        int target = (totalsum - diff)/2;
+        vector<vector<int>> dp(n, vector(target+1,0));
+
+        // Empty subset        
+        dp[0][0] = 1;
+
+        // Take arr[0]         
+        if(arr[0] <= target) dp[0][arr[0]] += 1;
+
+        for(int i=1;i<n;i++){
+            for(int sum=0;sum<=target;sum++){
+                int notTake = dp[i-1][sum];
+                int take=0;
+                if(arr[i]<=sum) take = dp[i-1][sum-arr[i]];
+                dp[i][sum] = take + notTake;
+            }
+        }        
+        return dp[n-1][target];
+        
+    }
+
+    int findTargetSumWays(vector<int>& nums, int target) {
+        return countPartitions(nums,target);
+    }
+};
