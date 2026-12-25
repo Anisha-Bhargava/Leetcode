@@ -1,0 +1,54 @@
+class Solution {
+private:
+    void bfs(int row, int col, vector<vector<char>>& grid, vector<vector<int>>& vis,vector<pair<int, int>> &vec){
+        int n = grid.size();
+        int m = grid[0].size();
+        
+        int baseRow = row;
+        int baseCol = col;
+        queue<pair<int, int>> q;
+        q.push({row,col});
+        vis[row][col]=1;
+        
+        int delRow[] = {-1,0,1,0};
+        int delCol[] = {0,1,0,-1};
+        
+        while(!q.empty()){
+            int r = q.front().first;
+            int c = q.front().second;
+            q.pop();
+
+            // Store relative coordinates
+            vec.push_back({r - baseRow, c - baseCol});
+
+            for(int i = 0; i < 4; i++) {
+                int nrow = r + delRow[i];
+                int ncol = c + delCol[i];
+                if(nrow >= 0 && nrow < n && ncol >= 0 && ncol < m && grid[nrow][ncol] == 'L' && vis[nrow][ncol] == 0){
+                    vis[nrow][ncol] = 1;
+                    q.push({nrow, ncol});
+                }
+            }
+        }
+    }
+  public:
+    int distinctIslands(vector<vector<char>>& grid) {
+        int n = grid.size();
+        int m = grid[0].size();
+        
+        vector<vector<int>> vis(n, vector<int>(m, 0));
+        set<vector<pair<int, int>>> st;
+        
+        for(int i=0;i<n;i++){
+            for(int j=0;j<m;j++){
+                if(grid[i][j] == 'L' && vis[i][j]==0){
+                    //Every island needs its own separate vector. Otherwise, coordinates from different islands would get mixed together.
+                    vector<pair<int, int>> vec;
+                    bfs(i, j, grid, vis, vec);
+                    st.insert(vec);
+                }
+            }
+        }
+        return st.size();
+    }
+};
